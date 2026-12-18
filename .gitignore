@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+
+# Generated results are not committed. Force-add representative samples
+# for the report with: git add -f outputs/<file>
+outputs/*
+!outputs/.gitkeep
