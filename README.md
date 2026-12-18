@@ -6,10 +6,11 @@ An-Najah National University. Team: Ihab and Amr.
 The goal is a pipeline that improves degraded images using classical methods
 only, with no pretrained AI enhancement models.
 
-**Status:** early development. Convolution and the mean, Gaussian and median
-filters are in `dip/filters.py`, but the command line does not apply them yet:
-it loads an image and saves it as grayscale. The image domain (scanned
-documents, low-light scenes or industrial inspection) is not chosen.
+The image domain is scanned documents: old exam papers.
+
+**Status:** early development. The degradation script works, the filters are in
+`dip/filters.py` and the quality metrics are in `dip/metrics.py`. The main command
+line does not apply any of them yet: it loads an image and saves it as grayscale.
 
 ## Setup (Windows PowerShell)
 
@@ -21,9 +22,22 @@ python -m venv .venv
 ## Usage
 
 ```powershell
+.venv\Scripts\python.exe make_degraded.py
+.venv\Scripts\python.exe make_degraded.py --input data/test/clean --output data/test/degraded
 .venv\Scripts\python.exe main.py path\to\image.jpg --output outputs
 .venv\Scripts\python.exe -m unittest
 ```
+
+`make_degraded.py` makes five copies of each clean page: Gaussian noise,
+salt-and-pepper noise, uneven illumination, blur and low contrast. The same seed
+always gives the same result, and `pairs.csv` records the settings used.
+
+## Dataset
+
+At least 30 different pages, with 10 of them kept in `data/test` and never used
+for tuning. The pages are not uploaded, because this repository is public and
+they may be copyrighted or show personal details. `data/sources.csv` records
+where each page came from.
 
 ## Folders
 
@@ -32,7 +46,7 @@ python -m venv .venv
 | `data/clean` | Clean reference images |
 | `data/degraded` | Degraded copies generated from the clean images |
 | `data/real` | Photos that are already degraded |
-| `data/test` | The 10 held-out images, used only for the final evaluation |
+| `data/test` | The 10 held-out images (`clean`, `degraded`, `real`), used only for the final evaluation |
 | `data/sources.csv` | Where each image came from, and its split |
 | `dip/` | Image-processing code |
 | `experiments/` | Experiment scripts and the experiment log |
@@ -49,9 +63,11 @@ contribution statement.
 
 This project is developed with help from Claude (Anthropic). Claude wrote the
 initial project skeleton: the folder layout, image loading and saving, the
-pipeline runner, the command line and their tests. At Amr's request, Claude also
-wrote the spatial filtering code (`dip/filters.py`: NumPy convolution with border
-handling, mean and Gaussian filters, and an OpenCV-based median filter), the
-quality metrics (`dip/metrics.py`: PSNR and SSIM in NumPy) and their tests
-(`tests/test_filters.py`, `tests/test_metrics.py`). AI help is recorded in this
-section, not in individual commit messages. Update it as the work goes on.
+pipeline runner, the command line and their tests. It also wrote the degradation
+functions and script (`dip/degrade.py`, `make_degraded.py`) and their tests. At
+Amr's request, Claude also wrote the spatial filtering code (`dip/filters.py`:
+NumPy convolution with border handling, mean and Gaussian filters, and an
+OpenCV-based median filter), the quality metrics (`dip/metrics.py`: PSNR and SSIM
+in NumPy) and their tests (`tests/test_filters.py`, `tests/test_metrics.py`). AI
+help is recorded in this section, not in individual commit messages. Update it as
+the work goes on.

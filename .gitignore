@@ -8,3 +8,10 @@ __pycache__/
 # for the report with: git add -f outputs/<file>
 outputs/*
 !outputs/.gitkeep
+
+# Exam pages stay on our computers: this repository is public and the pages
+# may be copyrighted or show personal details. data/sources.csv lists them.
+data/**
+!data/**/
+!data/**/.gitkeep
+!data/sources.csv
