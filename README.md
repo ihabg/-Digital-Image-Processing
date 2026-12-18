@@ -8,9 +8,9 @@ only, with no pretrained AI enhancement models.
 
 The image domain is scanned documents: old exam papers.
 
-**Status:** early development. The degradation script works, the filters are in
-`dip/filters.py` and the quality metrics are in `dip/metrics.py`. The main command
-line does not apply any of them yet: it loads an image and saves it as grayscale.
+**Status:** in development. The degradation script, intensity methods, filters and
+quality metrics work, and experiment 1 is done. The main command line applies the
+intensity methods; the filters are not connected to it yet.
 
 ## Setup (Windows PowerShell)
 
@@ -24,13 +24,18 @@ python -m venv .venv
 ```powershell
 .venv\Scripts\python.exe make_degraded.py
 .venv\Scripts\python.exe make_degraded.py --input data/test/clean --output data/test/degraded
-.venv\Scripts\python.exe main.py path\to\image.jpg --output outputs
+.venv\Scripts\python.exe main.py path\to\image.jpg --steps stretch gamma --gamma 0.8
+.venv\Scripts\python.exe -m experiments.analysis
+.venv\Scripts\python.exe -m experiments.exp1_intensity
 .venv\Scripts\python.exe -m unittest
 ```
 
 `make_degraded.py` makes five copies of each clean page: Gaussian noise,
 salt-and-pepper noise, uneven illumination, blur and low contrast. The same seed
 always gives the same result, and `pairs.csv` records the settings used.
+
+`main.py` applies `gamma`, `stretch` and `equalize` in the order given by
+`--steps`, and saves the image after every step in `outputs`.
 
 ## Dataset
 
@@ -65,6 +70,10 @@ This project is developed with help from Claude (Anthropic). Claude wrote the
 initial project skeleton: the folder layout, image loading and saving, the
 pipeline runner, the command line and their tests. It also wrote the degradation
 functions and script (`dip/degrade.py`, `make_degraded.py`) and their tests. At
+Ihab's request, Claude wrote the intensity methods and histogram equalization
+(`dip/intensity.py`), the adjacency code (`dip/neighborhood.py`), their tests, the
+page analysis and experiment 1 (`experiments/analysis.py`,
+`experiments/exp1_intensity.py`), and drafted the experiment 1 log entry. At
 Amr's request, Claude also wrote the spatial filtering code (`dip/filters.py`:
 NumPy convolution with border handling, mean and Gaussian filters, and an
 OpenCV-based median filter), the quality metrics (`dip/metrics.py`: PSNR and SSIM
