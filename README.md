@@ -51,6 +51,7 @@ This project is developed with help from Claude (Anthropic). Claude wrote the
 initial project skeleton: the folder layout, image loading and saving, the
 pipeline runner, the command line and their tests. At Amr's request, Claude also
 wrote the spatial filtering code (`dip/filters.py`: NumPy convolution with border
-handling, mean and Gaussian filters, and an OpenCV-based median filter) and its
-tests (`tests/test_filters.py`). AI help is recorded in this section, not in
-individual commit messages. Update it as the work goes on.
+handling, mean and Gaussian filters, and an OpenCV-based median filter), the
+quality metrics (`dip/metrics.py`: PSNR and SSIM in NumPy) and their tests
+(`tests/test_filters.py`, `tests/test_metrics.py`). AI help is recorded in this
+section, not in individual commit messages. Update it as the work goes on.
