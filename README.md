@@ -48,5 +48,5 @@ contribution statement.
 
 This project is developed with help from Claude (Anthropic). Claude wrote the
 initial project skeleton: the folder layout, image loading and saving, the
-pipeline runner, the command line and their tests. Commits made with its help
-carry a `Co-Authored-By: Claude` line. Update this section as the work goes on.
+pipeline runner, the command line and their tests. AI help is recorded in this
+section, not in individual commit messages. Update it as the work goes on.
