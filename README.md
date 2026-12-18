@@ -6,9 +6,10 @@ An-Najah National University. Team: Ihab and Amr.
 The goal is a pipeline that improves degraded images using classical methods
 only, with no pretrained AI enhancement models.
 
-**Status:** project skeleton. The command line loads an image and saves it as
-grayscale. No enhancement method is implemented yet, and the image domain
-(scanned documents, low-light scenes or industrial inspection) is not chosen.
+**Status:** early development. Convolution and the mean, Gaussian and median
+filters are in `dip/filters.py`, but the command line does not apply them yet:
+it loads an image and saves it as grayscale. The image domain (scanned
+documents, low-light scenes or industrial inspection) is not chosen.
 
 ## Setup (Windows PowerShell)
 
@@ -48,5 +49,8 @@ contribution statement.
 
 This project is developed with help from Claude (Anthropic). Claude wrote the
 initial project skeleton: the folder layout, image loading and saving, the
-pipeline runner, the command line and their tests. AI help is recorded in this
-section, not in individual commit messages. Update it as the work goes on.
+pipeline runner, the command line and their tests. At Amr's request, Claude also
+wrote the spatial filtering code (`dip/filters.py`: NumPy convolution with border
+handling, mean and Gaussian filters, and an OpenCV-based median filter) and its
+tests (`tests/test_filters.py`). AI help is recorded in this section, not in
+individual commit messages. Update it as the work goes on.
