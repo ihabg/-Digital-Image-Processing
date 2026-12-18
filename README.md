@@ -9,7 +9,7 @@ only, with no pretrained AI enhancement models.
 The image domain is scanned documents: old exam papers.
 
 **Status:** in development. The degradation script, intensity methods, spatial and
-frequency filters and quality metrics work, and experiments 1 and 2 are done. The
+frequency filters and quality metrics work, and experiments 1 to 3 are done. The
 lighting correction for experiment 4 is ready. The main command line applies all of
 these methods.
 
@@ -30,6 +30,7 @@ python -m venv .venv
 .venv\Scripts\python.exe -m experiments.analysis
 .venv\Scripts\python.exe -m experiments.exp1_intensity
 .venv\Scripts\python.exe -m experiments.exp2_filters
+.venv\Scripts\python.exe -m experiments.exp3_smoothing
 .venv\Scripts\python.exe -m experiments.exp4_lighting
 .venv\Scripts\python.exe -m experiments.frequency_demo
 .venv\Scripts\python.exe -m unittest
@@ -92,5 +93,8 @@ in NumPy) and their tests (`tests/test_filters.py`, `tests/test_metrics.py`).
 Also at Amr's request, Claude connected the filters to the command line
 (`main.py`, `tests/test_cli_filters.py`), wrote and ran experiment 2
 (`experiments/exp2_filters.py`), and drafted its log entry and findings. AI
-help is recorded in this section, not in individual commit messages. Update it as
+Also at Amr's request, Claude wrote and ran experiment 3
+(`experiments/exp3_smoothing.py`, `tests/test_exp3.py`) and drafted its log entry
+and findings. AI help is recorded in this section, not in individual commit
+messages. Update it as
 the work goes on.
