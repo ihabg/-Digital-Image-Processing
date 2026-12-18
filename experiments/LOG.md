@@ -4,11 +4,26 @@ Add one entry per run, newest first. Only record results that were really measur
 
 | Date | Who | Experiment (1-5) | Images | Parameters | Result | Conclusion |
 |------|-----|------------------|--------|------------|--------|------------|
+| 2026-12-18 | Amr | 5, freeze | None evaluated | Stretch 1-99%, median 3x3, flatten window 25, cutoff 0.01 | Pipeline frozen before test evaluation | No setting changes after this entry |
 | 2026-12-18 | Ihab | 4, part 2 | 15 development pages with two problems, then clean pages and pages with one problem; visual check on bad_01, bad_04, bad_14 and bad_18 | All 6 orders of denoise, flatten and stretch; median 3, Gaussian 3 and 5 | See below | Proposed pipeline: stretch, median 3x3, flatten. Denoise before flattening |
 | 2026-12-18 | Amr | 3 | 15 development pages, Gaussian and salt-and-pepper copies | Ideal, Gaussian, Butterworth and spatial Gaussian, mean at cutoffs 0.05-0.3 | See below | Gaussian shape avoids ringing; low cutoffs destroy text |
 | 2026-12-18 | Ihab | 4, part 1 | 15 development pages, uneven copies; visual check on bad_01, bad_04, bad_11 and bad_18 | Divide by background: window 1-41, cutoff 0.005-0.02 | See below | Window 25, cutoff 0.01 removes shadows that gamma and stretching leave |
 | 2026-12-18 | Amr | 2 | 15 development pages, Gaussian and salt-and-pepper copies | Mean, median, Gaussian at 3, 5, 7 | See below | Median 3x3 for salt-and-pepper; Gaussian 3x3 keeps edges best under Gaussian noise |
 | 2026-12-18 | Ihab | 1 | 15 development pages, low-contrast and uneven copies; visual check on bad_01, bad_18 and clean_05 | Gamma 0.5, 1.5, 2.5; stretch 1-99%; equalization | See below | Stretching for low contrast; no global method fixes uneven lighting |
+
+## Pipeline frozen before test evaluation (2026-12-18, Amr)
+
+The agreed final pipeline is the one proposed in experiment 4, part 2, chosen on
+development pages only:
+
+1. Contrast stretch, 1st to 99th percentile.
+2. Median filter, 3x3 (replicated borders).
+3. Flatten: background from a 25x25 closing and a Gaussian low-pass at cutoff 0.01
+   cycles per pixel, then divide.
+
+All parameters, including the ones fixed in the code, are in
+`experiments/final_pipeline.json`. No page in `data/test` had been processed or scored
+when these settings were fixed, and they will not be changed after seeing test results.
 
 ## Experiment 4, part 2: processing order (2026-12-18, Ihab)
 
