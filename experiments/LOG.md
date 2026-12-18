@@ -4,10 +4,51 @@ Add one entry per run, newest first. Only record results that were really measur
 
 | Date | Who | Experiment (1-5) | Images | Parameters | Result | Conclusion |
 |------|-----|------------------|--------|------------|--------|------------|
+| 2026-12-18 | Ihab | 4, part 2 | 15 development pages with two problems, then clean pages and pages with one problem; visual check on bad_01, bad_04, bad_14 and bad_18 | All 6 orders of denoise, flatten and stretch; median 3, Gaussian 3 and 5 | See below | Proposed pipeline: stretch, median 3x3, flatten. Denoise before flattening |
 | 2026-12-18 | Amr | 3 | 15 development pages, Gaussian and salt-and-pepper copies | Ideal, Gaussian, Butterworth and spatial Gaussian, mean at cutoffs 0.05-0.3 | See below | Gaussian shape avoids ringing; low cutoffs destroy text |
 | 2026-12-18 | Ihab | 4, part 1 | 15 development pages, uneven copies; visual check on bad_01, bad_04, bad_11 and bad_18 | Divide by background: window 1-41, cutoff 0.005-0.02 | See below | Window 25, cutoff 0.01 removes shadows that gamma and stretching leave |
 | 2026-12-18 | Amr | 2 | 15 development pages, Gaussian and salt-and-pepper copies | Mean, median, Gaussian at 3, 5, 7 | See below | Median 3x3 for salt-and-pepper; Gaussian 3x3 keeps edges best under Gaussian noise |
 | 2026-12-18 | Ihab | 1 | 15 development pages, low-contrast and uneven copies; visual check on bad_01, bad_18 and clean_05 | Gamma 0.5, 1.5, 2.5; stretch 1-99%; equalization | See below | Stretching for low contrast; no global method fixes uneven lighting |
+
+## Experiment 4, part 2: processing order (2026-12-18, Ihab)
+
+**Setup.** Each clean development page gets a lighting problem (shadow 0.7, or contrast
+100-170) and then noise (Gaussian sigma 10, or salt-and-pepper 5%). The same three steps
+run in all six orders: denoise, flatten (window 25, cutoff 0.01) and stretch (1-99%).
+Reproduce with `python -m experiments.exp4_order`; results go to `outputs/exp4_order/`.
+
+Mean PSNR (dB) with the median 3x3 as the denoiser:
+
+| Order | Shadow + Gaussian | Shadow + salt-pepper | Low contrast + Gaussian | Low contrast + salt-pepper | Mean PSNR | Mean SSIM |
+|---|---|---|---|---|---|---|
+| No processing | 8.71 | 8.23 | 9.93 | 9.25 | 9.03 | 0.348 |
+| Denoise > flatten > stretch | 17.66 | 20.96 | 13.10 | 20.76 | 18.12 | 0.670 |
+| Denoise > stretch > flatten | 17.31 | 20.91 | 13.69 | **20.99** | 18.23 | 0.677 |
+| Flatten > denoise > stretch | 14.92 | 7.01 | 12.91 | 20.93 | 13.94 | 0.627 |
+| Flatten > stretch > denoise | 15.01 | 8.68 | 10.78 | 9.91 | 11.09 | 0.635 |
+| **Stretch > denoise > flatten** | **19.47** | **22.82** | **15.79** | 18.56 | **19.16** | **0.684** |
+| Stretch > flatten > denoise | 14.81 | 8.68 | 11.03 | 9.91 | 11.11 | 0.637 |
+
+In the same order, Gaussian 3x3 averages 16.82 dB and Gaussian 5x5 18.30 dB. Gaussian
+5x5 is better on both Gaussian-noise cases, but much worse on salt-and-pepper.
+
+**Findings**
+
+1. **Denoise before flattening.** Flattening estimates the paper from the brightest
+   pixel in each window. With salt noise that pixel is a white dot, so the shadow is not
+   seen and stays: 8.68 dB, against 20.91 to 22.82 dB when denoising comes first.
+2. **Stretch > denoise > flatten is best on average.** It has the highest PSNR on all 15
+   pages in both Gaussian-noise cases and on 13 of 15 with shadow and salt-and-pepper.
+3. **It is not best everywhere.** With low contrast and salt-and-pepper it loses about
+   2.4 dB. The noise already contains 0 and 255, so stretching first changes nothing.
+4. **The pipeline has a cost.** The median filter damages thin strokes. A clean page
+   drops to 22.64 dB and a blurred page gets worse (20.70 to 16.86 dB). Pages with
+   Gaussian noise only also lose PSNR (24.61 to 21.79 dB) although SSIM rises.
+5. **Real pages (visual check only):** paper becomes white and soft shadows almost
+   disappear. The black band and the blur on bad_01 remain.
+
+**Proposed pipeline:** stretch 1-99%, median 3x3, flatten with window 25 and cutoff 0.01.
+Ihab and Amr still have to agree on it before it is frozen for experiment 5.
 
 ## Experiment 3: frequency versus spatial smoothing (2026-12-18, Amr)
 

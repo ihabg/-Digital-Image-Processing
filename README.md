@@ -9,8 +9,9 @@ only, with no pretrained AI enhancement models.
 The image domain is scanned documents: old exam papers.
 
 **Status:** in development. The degradation script, intensity methods, spatial and
-frequency filters and quality metrics work, and experiments 1 to 3 are done. The
-lighting correction for experiment 4 is ready. The main command line applies all of
+frequency filters and quality metrics work, and experiments 1 to 4 are done. The
+proposed pipeline is `stretch`, `median`, `flatten`; it still has to be agreed and then
+evaluated on the held-out pages (experiment 5). The main command line applies all of
 these methods.
 
 ## Setup (Windows PowerShell)
@@ -32,6 +33,7 @@ python -m venv .venv
 .venv\Scripts\python.exe -m experiments.exp2_filters
 .venv\Scripts\python.exe -m experiments.exp3_smoothing
 .venv\Scripts\python.exe -m experiments.exp4_lighting
+.venv\Scripts\python.exe -m experiments.exp4_order
 .venv\Scripts\python.exe -m experiments.frequency_demo
 .venv\Scripts\python.exe -m unittest
 ```
@@ -83,8 +85,9 @@ Ihab's request, Claude wrote the intensity methods and histogram equalization
 (`dip/intensity.py`), the adjacency code (`dip/neighborhood.py`), their tests, the
 page analysis and experiment 1 (`experiments/analysis.py`,
 `experiments/exp1_intensity.py`), the frequency filters and their demonstration
-(`dip/frequency.py`, `experiments/frequency_demo.py`), the lighting correction and its
-experiment (`dip/illumination.py`, `experiments/exp4_lighting.py`), and drafted the
+(`dip/frequency.py`, `experiments/frequency_demo.py`), the lighting correction
+(`dip/illumination.py`) and experiment 4 (`experiments/exp4_lighting.py`,
+`experiments/exp4_order.py`), and drafted the
 log entries for these. At
 Amr's request, Claude also wrote the spatial filtering code (`dip/filters.py`:
 NumPy convolution with border handling, mean and Gaussian filters, and an
