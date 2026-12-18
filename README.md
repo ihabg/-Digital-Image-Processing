@@ -9,9 +9,8 @@ only, with no pretrained AI enhancement models.
 The image domain is scanned documents: old exam papers.
 
 **Status:** in development. The degradation script, intensity methods, spatial and
-frequency filters and quality metrics work, and experiment 1 is done. The main
-command line applies the intensity methods and frequency filters; the spatial
-filters are not connected to it yet.
+frequency filters and quality metrics work, and experiments 1 and 2 are done. The main
+command line applies the intensity methods and both kinds of filters.
 
 ## Setup (Windows PowerShell)
 
@@ -26,8 +25,10 @@ python -m venv .venv
 .venv\Scripts\python.exe make_degraded.py
 .venv\Scripts\python.exe make_degraded.py --input data/test/clean --output data/test/degraded
 .venv\Scripts\python.exe main.py path\to\image.jpg --steps stretch gamma --gamma 0.8
+.venv\Scripts\python.exe main.py path\to\image.jpg --steps median gaussian --ksize 3 --sigma 1 --border reflect
 .venv\Scripts\python.exe -m experiments.analysis
 .venv\Scripts\python.exe -m experiments.exp1_intensity
+.venv\Scripts\python.exe -m experiments.exp2_filters
 .venv\Scripts\python.exe -m experiments.frequency_demo
 .venv\Scripts\python.exe -m unittest
 ```
@@ -36,8 +37,11 @@ python -m venv .venv
 salt-and-pepper noise, uneven illumination, blur and low contrast. The same seed
 always gives the same result, and `pairs.csv` records the settings used.
 
-`main.py` applies `gamma`, `stretch`, `equalize`, `lowpass` and `highpass` in the
-order given by `--steps`, and saves the image after every step in `outputs`.
+`main.py` applies `gamma`, `stretch`, `equalize`, `mean`, `gaussian`, `median`,
+`lowpass` and `highpass` in the order given by `--steps`, and saves the image after
+every step in `outputs`. The spatial filters share one `--ksize` (odd, at least 3).
+`--border` applies to mean and Gaussian; median always replicates the edge. The
+frequency filters take `--cutoff`, `--shape` and `--order`.
 
 ## Dataset
 
@@ -81,6 +85,9 @@ for experiment 1 and the frequency demonstration. At
 Amr's request, Claude also wrote the spatial filtering code (`dip/filters.py`:
 NumPy convolution with border handling, mean and Gaussian filters, and an
 OpenCV-based median filter), the quality metrics (`dip/metrics.py`: PSNR and SSIM
-in NumPy) and their tests (`tests/test_filters.py`, `tests/test_metrics.py`). AI
+in NumPy) and their tests (`tests/test_filters.py`, `tests/test_metrics.py`).
+Also at Amr's request, Claude connected the filters to the command line
+(`main.py`, `tests/test_cli_filters.py`), wrote and ran experiment 2
+(`experiments/exp2_filters.py`), and drafted its log entry and findings. AI
 help is recorded in this section, not in individual commit messages. Update it as
 the work goes on.
