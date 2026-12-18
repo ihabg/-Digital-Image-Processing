@@ -4,7 +4,60 @@ Add one entry per run, newest first. Only record results that were really measur
 
 | Date | Who | Experiment (1-5) | Images | Parameters | Result | Conclusion |
 |------|-----|------------------|--------|------------|--------|------------|
+| 2026-12-18 | Amr | 2 | 15 development pages, Gaussian and salt-and-pepper copies | Mean, median, Gaussian at 3, 5, 7 | See below | Median 3x3 for salt-and-pepper; Gaussian 3x3 keeps edges best under Gaussian noise |
 | 2026-12-18 | Ihab | 1 | 15 development pages, low-contrast and uneven copies; visual check on bad_01, bad_18 and clean_05 | Gamma 0.5, 1.5, 2.5; stretch 1-99%; equalization | See below | Stretching for low contrast; no global method fixes uneven lighting |
+
+## Experiment 2: mean, median and Gaussian filtering (2026-12-18, Amr)
+
+**Setup.** The 15 clean development pages in `data/clean` and their Gaussian-noise
+(sigma 20) and salt-and-pepper (5%) copies; `data/test` was not used. Each filter at
+3x3, 5x5 and 7x7, with reflect borders for mean and Gaussian (median replicates) and
+Gaussian sigma derived from the size (0.8, 1.1, 1.4). PSNR, SSIM and the edge score
+(correlation of Sobel gradient magnitudes) are against the clean page, averaged over
+the pages. Time is the average over pages of the median of 3 runs, on one computer.
+Reproduce with `python -m experiments.exp2_filters`; results are in `outputs/exp2/`.
+
+| Noise | Filter | Size | PSNR (dB) | SSIM | Edge | Time (ms) |
+|---|---|---|---|---|---|---|
+| gaussian | no filter | - | 24.61 | 0.498 | 0.966 | - |
+| gaussian | mean | 3 | 21.49 | 0.787 | 0.848 | 33.3 |
+| gaussian | mean | 5 | 19.30 | 0.763 | 0.549 | 74.5 |
+| gaussian | mean | 7 | 18.66 | 0.736 | 0.438 | 130.7 |
+| gaussian | median | 3 | 22.72 | 0.745 | 0.869 | 0.2 |
+| gaussian | median | 5 | 19.76 | 0.736 | 0.720 | 1.1 |
+| gaussian | median | 7 | 19.03 | 0.730 | 0.622 | 20.8 |
+| gaussian | gaussian | 3 | 23.41 | 0.792 | 0.931 | 31.5 |
+| gaussian | gaussian | 5 | 21.44 | 0.822 | 0.841 | 69.8 |
+| gaussian | gaussian | 7 | 20.43 | 0.814 | 0.761 | 134.6 |
+| saltpepper | no filter | - | 16.26 | 0.395 | 0.661 | - |
+| saltpepper | mean | 3 | 20.31 | 0.522 | 0.692 | 30.0 |
+| saltpepper | mean | 5 | 19.06 | 0.584 | 0.480 | 72.3 |
+| saltpepper | mean | 7 | 18.58 | 0.638 | 0.393 | 130.3 |
+| saltpepper | median | 3 | 23.07 | 0.917 | 0.888 | 0.2 |
+| saltpepper | median | 5 | 19.48 | 0.798 | 0.741 | 1.0 |
+| saltpepper | median | 7 | 18.57 | 0.755 | 0.631 | 19.3 |
+| saltpepper | gaussian | 3 | 21.19 | 0.531 | 0.729 | 30.9 |
+| saltpepper | gaussian | 5 | 20.67 | 0.586 | 0.710 | 73.9 |
+| saltpepper | gaussian | 7 | 20.07 | 0.636 | 0.674 | 142.3 |
+
+**Findings**
+
+1. **Salt-and-pepper: median 3x3 is clearly best.** 23.07 dB, SSIM 0.917 and edge
+   0.888, against 16.26 / 0.395 / 0.661 unfiltered. It had the best SSIM and edge
+   score on all 15 pages. Mean and Gaussian spread each extreme pixel into grey spots.
+2. **Gaussian noise: Gaussian filtering keeps edges best.** Gaussian 3x3 had the best
+   edge score on all 15 pages (0.931). Gaussian 5x5 had the best mean SSIM (0.822).
+3. **Smoothing can make a page worse.** For Gaussian noise every setting lowered the
+   mean edge score, and also the mean PSNR (24.61 dB unfiltered, 23.41 dB at best).
+   SSIM rose on all 15 pages (0.498 to 0.79-0.82). The likely reason: paper gets
+   smoother, which SSIM rewards, while thin dark strokes turn grey, which costs PSNR.
+4. **Larger windows trade detail for smoothness.** Edge score falls with size for
+   every filter and both noise types, most for the mean filter (0.848 to 0.438 on
+   Gaussian noise). In the figures, median 5x5 and 7x7 erase table lines and break
+   letters, and even 3x3 damages some thin lines.
+5. **Run time.** OpenCV's median (0.2-21 ms) is far faster than our NumPy mean and
+   Gaussian (30-142 ms), whose time grows with the number of kernel weights. This
+   compares implementations, not only filter types.
 
 ## Experiment 1: intensity methods versus histogram equalization
 
