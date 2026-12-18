@@ -9,10 +9,9 @@ only, with no pretrained AI enhancement models.
 The image domain is scanned documents: old exam papers.
 
 **Status:** in development. The degradation script, intensity methods, spatial and
-frequency filters and quality metrics work, and experiments 1 to 4 are done. The
-proposed pipeline is `stretch`, `median`, `flatten`; it still has to be agreed and then
-evaluated on the held-out pages (experiment 5). The main command line applies all of
-these methods.
+frequency filters and quality metrics work, and experiments 1 to 5 are done. The final
+pipeline is `stretch`, `median`, `flatten`. The main command line applies all of these
+methods.
 
 ## Setup (Windows PowerShell)
 
@@ -47,6 +46,33 @@ always gives the same result, and `pairs.csv` records the settings used.
 `--steps`, and saves the image after every step in `outputs`. The spatial filters share one `--ksize` (odd, at least 3).
 `--border` applies to mean and Gaussian; median always replicates the edge. The
 frequency filters take `--cutoff`, `--shape` and `--order`.
+
+## Final evaluation
+
+The frozen pipeline and all its parameters are in `experiments/final_pipeline.json`.
+With the test pages in `data/test` and their degraded copies created (see Usage):
+
+```powershell
+.venv\Scripts\python.exe -m experiments.exp5_final
+```
+
+Results are written to `outputs/exp5/`; see the experiment 5 entry in
+`experiments/LOG.md`.
+
+For privacy, the image outputs of experiment 5 (real-page panels, intermediate images
+and failure crops) show exam content and are not committed. The command above
+generates them locally. Only the result tables and the score sheet are committed.
+
+On the four real test pages (no clean reference; scores from 1 to 3), mean paper
+evenness rose from 1.25 to 2.50 and readability from 1.50 to 1.75; thin-stroke
+preservation averaged 1.75. This visual assessment was AI-assisted and manually
+reviewed by Amr.
+
+To run the same pipeline on one image:
+
+```powershell
+.venv\Scripts\python.exe main.py path\to\image.jpg --steps stretch median flatten
+```
 
 ## Dataset
 
@@ -95,9 +121,14 @@ OpenCV-based median filter), the quality metrics (`dip/metrics.py`: PSNR and SSI
 in NumPy) and their tests (`tests/test_filters.py`, `tests/test_metrics.py`).
 Also at Amr's request, Claude connected the filters to the command line
 (`main.py`, `tests/test_cli_filters.py`), wrote and ran experiment 2
-(`experiments/exp2_filters.py`), and drafted its log entry and findings. AI
+(`experiments/exp2_filters.py`), and drafted its log entry and findings.
 Also at Amr's request, Claude wrote and ran experiment 3
 (`experiments/exp3_smoothing.py`, `tests/test_exp3.py`) and drafted its log entry
-and findings. AI help is recorded in this section, not in individual commit
-messages. Update it as
-the work goes on.
+and findings. Also at Amr's request, Claude wrote the frozen pipeline file
+(`experiments/final_pipeline.json`), wrote and ran experiment 5
+(`experiments/exp5_final.py`, `tests/test_exp5.py`), and drafted its log entries,
+scoring rubric and failure analysis. The visual assessment of the real test pages was
+AI-assisted and manually reviewed by Amr; Claude entered the reviewed scores,
+calculated the averages and summarised them. AI
+help is recorded in this section, not in individual commit messages. Update it as the
+work goes on.
