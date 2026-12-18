@@ -6,6 +6,7 @@ Example: python main.py photo.jpg --steps stretch gamma --gamma 0.8
 import argparse
 from pathlib import Path
 
+from dip.frequency import SHAPES, high_pass, low_pass
 from dip.intensity import contrast_stretch, equalize_histogram, gamma_correction
 from dip.io_utils import read_gray, write_image
 from dip.pipeline import run_pipeline
@@ -19,6 +20,8 @@ METHODS = {
         image, args.low_percent, args.high_percent
     ),
     "equalize": lambda image, args: equalize_histogram(image),
+    "lowpass": lambda image, args: low_pass(image, args.cutoff, args.shape, args.order),
+    "highpass": lambda image, args: high_pass(image, args.cutoff, args.shape, args.order),
 }
 
 
@@ -42,11 +45,21 @@ def main(argv=None):
                         help="stretch: percentile that becomes black")
     parser.add_argument("--high-percent", type=float, default=99,
                         help="stretch: percentile that becomes white")
+    parser.add_argument("--cutoff", type=float, default=0.2,
+                        help="lowpass/highpass: cycles per pixel, up to 0.5")
+    parser.add_argument("--shape", choices=SHAPES, default="gaussian",
+                        help="lowpass/highpass: filter shape")
+    parser.add_argument("--order", type=int, default=2,
+                        help="lowpass/highpass: butterworth steepness")
     args = parser.parse_args(argv)
     if not args.gamma > 0:
         parser.error("--gamma must be greater than 0")
     if not 0 <= args.low_percent < args.high_percent <= 100:
         parser.error("percentiles must satisfy 0 <= low < high <= 100")
+    if not 0 < args.cutoff <= 0.5:
+        parser.error("--cutoff must be above 0 and at most 0.5")
+    if args.order < 1:
+        parser.error("--order must be at least 1")
 
     try:
         image = read_gray(args.input)
