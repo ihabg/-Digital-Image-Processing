@@ -85,3 +85,28 @@ PSNR / SSIM fell below leaving the degraded page unchanged.
   clean_05, which needed no correction.
 - **Real pages (visual check only, no reference):** stretching makes bad_01 easier to
   read; equalization darkens its edges and the shadow in bad_18.
+
+## Frequency filtering: effect of the cutoff, and ringing
+
+Date: 2026-12-18. Who: Ihab. Script: `experiments/frequency_demo.py`. This prepares
+experiment 3, which compares spatial and frequency-domain smoothing.
+
+Variance (variation around the mean) of clean_05 kept by a low-pass filter:
+
+| Cutoff (cycles per pixel) | Ideal | Gaussian | Butterworth, order 2 |
+|---|---|---|---|
+| 0.05 | 26.6% | 22.7% | 21.5% |
+| 0.1 | 43.1% | 36.9% | 37.0% |
+| 0.2 | 59.5% | 55.0% | 54.3% |
+
+Overshoot beside a sharp 0-200 edge at cutoff 0.1: ideal 8.8%, Butterworth 3.4%,
+Gaussian 0.0%.
+
+- **Cutoff:** a lower low-pass cutoff removes more detail. On clean_05 the small text
+  is hard to read at 0.05 with every shape, and readable at 0.2. A higher high-pass
+  cutoff keeps only finer edges.
+- **Ringing:** the ideal filter stops suddenly at the cutoff, so ripples appear around
+  text. The Gaussian filter falls smoothly and shows none. Butterworth is in between.
+- **Spectra:** Gaussian and salt-and-pepper noise raise all frequencies, including the
+  outer ones. Blur removes the outer frequencies. Uneven lighting changes mainly the
+  centre, because it varies slowly across the page.

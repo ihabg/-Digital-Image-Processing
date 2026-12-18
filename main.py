@@ -7,6 +7,7 @@ import argparse
 from pathlib import Path
 
 from dip.filters import gaussian_filter, mean_filter, median_filter
+from dip.frequency import SHAPES, high_pass, low_pass
 from dip.intensity import contrast_stretch, equalize_histogram, gamma_correction
 from dip.io_utils import read_gray, write_image
 from dip.pipeline import run_pipeline
@@ -25,6 +26,8 @@ METHODS = {
         image, args.ksize, args.sigma, args.border
     ),
     "median": lambda image, args: median_filter(image, args.ksize),
+    "lowpass": lambda image, args: low_pass(image, args.cutoff, args.shape, args.order),
+    "highpass": lambda image, args: high_pass(image, args.cutoff, args.shape, args.order),
 }
 
 
@@ -56,6 +59,12 @@ def main(argv=None):
                         default="reflect",
                         help="mean, gaussian: how pixels beyond the edge are filled "
                              "(median always replicates)")
+    parser.add_argument("--cutoff", type=float, default=0.2,
+                        help="lowpass/highpass: cycles per pixel, up to 0.5")
+    parser.add_argument("--shape", choices=SHAPES, default="gaussian",
+                        help="lowpass/highpass: filter shape")
+    parser.add_argument("--order", type=int, default=2,
+                        help="lowpass/highpass: butterworth steepness")
     args = parser.parse_args(argv)
     if args.ksize < 3 or args.ksize % 2 == 0:
         parser.error("--ksize must be an odd number, at least 3")
@@ -65,6 +74,10 @@ def main(argv=None):
         parser.error("--gamma must be greater than 0")
     if not 0 <= args.low_percent < args.high_percent <= 100:
         parser.error("percentiles must satisfy 0 <= low < high <= 100")
+    if not 0 < args.cutoff <= 0.5:
+        parser.error("--cutoff must be above 0 and at most 0.5")
+    if args.order < 1:
+        parser.error("--order must be at least 1")
 
     try:
         image = read_gray(args.input)

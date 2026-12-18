@@ -4,6 +4,7 @@ from pathlib import Path
 
 import numpy as np
 
+from dip.frequency import low_pass
 from dip.intensity import equalize_histogram, gamma_correction
 from dip.io_utils import read_gray, write_image
 from dip.pipeline import run_pipeline
@@ -50,6 +51,14 @@ class SkeletonTests(unittest.TestCase):
         result = read_gray(self.folder / "out" / "photo" / "02_gamma.png")
         expected = gamma_correction(equalize_histogram(self.image), 2)
         np.testing.assert_array_equal(result, expected)
+
+    def test_command_line_passes_frequency_options(self):
+        source = self.folder / "photo.png"
+        write_image(source, self.image)
+        main([str(source), "--output", str(self.folder / "out"),
+              "--steps", "lowpass", "highpass", "--cutoff", "0.1", "--shape", "ideal"])
+        result = read_gray(self.folder / "out" / "photo" / "01_lowpass.png")
+        np.testing.assert_array_equal(result, low_pass(self.image, 0.1, "ideal"))
 
 
 if __name__ == "__main__":

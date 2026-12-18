@@ -8,9 +8,9 @@ only, with no pretrained AI enhancement models.
 
 The image domain is scanned documents: old exam papers.
 
-**Status:** in development. The degradation script, intensity methods, filters and
-quality metrics work, and experiments 1 and 2 are done. The main command line applies
-the intensity methods and the mean, Gaussian and median filters.
+**Status:** in development. The degradation script, intensity methods, spatial and
+frequency filters and quality metrics work, and experiments 1 and 2 are done. The main
+command line applies the intensity methods and both kinds of filters.
 
 ## Setup (Windows PowerShell)
 
@@ -29,6 +29,7 @@ python -m venv .venv
 .venv\Scripts\python.exe -m experiments.analysis
 .venv\Scripts\python.exe -m experiments.exp1_intensity
 .venv\Scripts\python.exe -m experiments.exp2_filters
+.venv\Scripts\python.exe -m experiments.frequency_demo
 .venv\Scripts\python.exe -m unittest
 ```
 
@@ -36,10 +37,11 @@ python -m venv .venv
 salt-and-pepper noise, uneven illumination, blur and low contrast. The same seed
 always gives the same result, and `pairs.csv` records the settings used.
 
-`main.py` applies `gamma`, `stretch`, `equalize`, `mean`, `gaussian` and `median`
-in the order given by `--steps`, and saves the image after every step in `outputs`.
-The filters share one `--ksize` (odd, at least 3). `--border` applies to mean and
-Gaussian; median always replicates the edge.
+`main.py` applies `gamma`, `stretch`, `equalize`, `mean`, `gaussian`, `median`,
+`lowpass` and `highpass` in the order given by `--steps`, and saves the image after
+every step in `outputs`. The spatial filters share one `--ksize` (odd, at least 3).
+`--border` applies to mean and Gaussian; median always replicates the edge. The
+frequency filters take `--cutoff`, `--shape` and `--order`.
 
 ## Dataset
 
@@ -77,7 +79,9 @@ functions and script (`dip/degrade.py`, `make_degraded.py`) and their tests. At
 Ihab's request, Claude wrote the intensity methods and histogram equalization
 (`dip/intensity.py`), the adjacency code (`dip/neighborhood.py`), their tests, the
 page analysis and experiment 1 (`experiments/analysis.py`,
-`experiments/exp1_intensity.py`), and drafted the experiment 1 log entry. At
+`experiments/exp1_intensity.py`), the frequency filters and their demonstration
+(`dip/frequency.py`, `experiments/frequency_demo.py`), and drafted the log entries
+for experiment 1 and the frequency demonstration. At
 Amr's request, Claude also wrote the spatial filtering code (`dip/filters.py`:
 NumPy convolution with border handling, mean and Gaussian filters, and an
 OpenCV-based median filter), the quality metrics (`dip/metrics.py`: PSNR and SSIM
