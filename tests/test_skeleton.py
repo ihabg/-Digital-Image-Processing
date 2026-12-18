@@ -4,6 +4,7 @@ from pathlib import Path
 
 import numpy as np
 
+from dip.intensity import equalize_histogram, gamma_correction
 from dip.io_utils import read_gray, write_image
 from dip.pipeline import run_pipeline
 from main import main
@@ -38,6 +39,17 @@ class SkeletonTests(unittest.TestCase):
         write_image(source, self.image)
         main([str(source), "--output", str(self.folder / "out")])
         self.assertTrue((self.folder / "out" / "photo" / "00_input.png").is_file())
+
+    def test_command_line_applies_steps_in_order(self):
+        source = self.folder / "photo.png"
+        write_image(source, self.image)
+        main([str(source), "--output", str(self.folder / "out"),
+              "--steps", "equalize", "gamma", "--gamma", "2"])
+        saved = sorted(p.name for p in (self.folder / "out" / "photo").iterdir())
+        self.assertEqual(saved, ["00_input.png", "01_equalize.png", "02_gamma.png"])
+        result = read_gray(self.folder / "out" / "photo" / "02_gamma.png")
+        expected = gamma_correction(equalize_histogram(self.image), 2)
+        np.testing.assert_array_equal(result, expected)
 
 
 if __name__ == "__main__":

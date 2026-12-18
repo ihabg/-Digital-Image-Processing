@@ -1,25 +1,52 @@
-"""Command-line entry point: python main.py photo.jpg --output outputs"""
+"""Command-line entry point.
+
+Example: python main.py photo.jpg --steps stretch gamma --gamma 0.8
+"""
 
 import argparse
 from pathlib import Path
 
+from dip.intensity import contrast_stretch, equalize_histogram, gamma_correction
 from dip.io_utils import read_gray, write_image
 from dip.pipeline import run_pipeline
 
 
-def build_steps(args):
-    """Return the (name, function) steps to run, in order.
+# Each method takes the image and the command-line arguments. To add one, put it
+# here and add its parameters in main().
+METHODS = {
+    "gamma": lambda image, args: gamma_correction(image, args.gamma),
+    "stretch": lambda image, args: contrast_stretch(
+        image, args.low_percent, args.high_percent
+    ),
+    "equalize": lambda image, args: equalize_histogram(image),
+}
 
-    Empty for now: each enhancement method is added here with its parameters.
-    """
-    return []
+
+def build_steps(args):
+    """Return the (name, function) steps to run, in the order given by --steps."""
+    return [
+        (name, lambda image, method=METHODS[name]: method(image, args))
+        for name in args.steps
+    ]
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Classical image enhancement pipeline")
     parser.add_argument("input", help="image to process")
     parser.add_argument("--output", default="outputs", help="folder for the results")
+    parser.add_argument("--steps", nargs="+", choices=METHODS, default=[],
+                        help="methods to apply, in order")
+    parser.add_argument("--gamma", type=float, default=0.5,
+                        help="below 1 brightens, above 1 darkens")
+    parser.add_argument("--low-percent", type=float, default=1,
+                        help="stretch: percentile that becomes black")
+    parser.add_argument("--high-percent", type=float, default=99,
+                        help="stretch: percentile that becomes white")
     args = parser.parse_args(argv)
+    if not args.gamma > 0:
+        parser.error("--gamma must be greater than 0")
+    if not 0 <= args.low_percent < args.high_percent <= 100:
+        parser.error("percentiles must satisfy 0 <= low < high <= 100")
 
     try:
         image = read_gray(args.input)
