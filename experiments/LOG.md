@@ -4,8 +4,42 @@ Add one entry per run, newest first. Only record results that were really measur
 
 | Date | Who | Experiment (1-5) | Images | Parameters | Result | Conclusion |
 |------|-----|------------------|--------|------------|--------|------------|
+| 2026-12-18 | Ihab | 4, part 1 | 15 development pages, uneven copies; visual check on bad_01, bad_04, bad_11 and bad_18 | Divide by background: window 1-41, cutoff 0.005-0.02 | See below | Window 25, cutoff 0.01 removes shadows that gamma and stretching leave |
 | 2026-12-18 | Amr | 2 | 15 development pages, Gaussian and salt-and-pepper copies | Mean, median, Gaussian at 3, 5, 7 | See below | Median 3x3 for salt-and-pepper; Gaussian 3x3 keeps edges best under Gaussian noise |
 | 2026-12-18 | Ihab | 1 | 15 development pages, low-contrast and uneven copies; visual check on bad_01, bad_18 and clean_05 | Gamma 0.5, 1.5, 2.5; stretch 1-99%; equalization | See below | Stretching for low contrast; no global method fixes uneven lighting |
+
+## Experiment 4, part 1: correcting uneven lighting (2026-12-18, Ihab)
+
+Experiment 1 showed that one mapping for the whole page cannot remove a shadow. Here
+the page is divided by an estimate of its background (`dip/illumination.py`): a
+morphological closing removes the ink, then a strong Gaussian low-pass keeps only the
+lighting. Reproduce with `python -m experiments.exp4_lighting`.
+
+| Method on the uneven pages | PSNR mean (dB) | PSNR worst page | SSIM mean |
+|---|---|---|---|
+| No change | 8.76 | 8.56 | 0.866 |
+| Gamma 0.5 | 13.59 | 13.31 | 0.917 |
+| Stretch 1-99% | 8.16 | 5.43 | 0.846 |
+| Divide, no closing, cutoff 0.01 | 30.93 | 24.68 | 0.987 |
+| Divide, window 9, cutoff 0.01 | 42.26 | 32.71 | 0.997 |
+| Divide, window 25, cutoff 0.005 | 40.69 | 35.77 | 0.997 |
+| **Divide, window 25, cutoff 0.01** | **44.03** | 35.06 | 0.997 |
+| Divide, window 25, cutoff 0.02 | 43.84 | 32.90 | 0.997 |
+| Divide, window 41, cutoff 0.01 | 43.95 | 36.59 | 0.998 |
+
+- **The correction must vary across the page.** Dividing by the background gains about
+  30 dB over gamma 0.5.
+- **The closing matters.** Without it, text darkens the estimated background and comes
+  out too pale (30.93 dB).
+- **Window and cutoff:** the window must be wider than the pen strokes. Results change
+  little between 25 and 41, so the choice is not sensitive.
+- **Real pages (visual check only):** the grey background and soft shadows almost
+  disappear. The black band on bad_01 stays, blurred writing stays blurred, and dark
+  objects beside the paper (bad_04, bad_11) leave marks.
+- **Limits:** our synthetic shadow is smooth and is made by multiplication, which a
+  division reverses almost exactly, so real shadows will improve less. The darkest
+  corner of a page stays slightly grey. Noisy pages have not been tested yet; that is
+  the next part of experiment 4.
 
 ## Experiment 2: mean, median and Gaussian filtering (2026-12-18, Amr)
 
