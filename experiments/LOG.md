@@ -4,8 +4,109 @@ Add one entry per run, newest first. Only record results that were really measur
 
 | Date | Who | Experiment (1-5) | Images | Parameters | Result | Conclusion |
 |------|-----|------------------|--------|------------|--------|------------|
+| 2026-12-18 | Amr | 3 | 15 development pages, Gaussian and salt-and-pepper copies | Ideal, Gaussian, Butterworth and spatial Gaussian, mean at cutoffs 0.05-0.3 | See below | Gaussian shape avoids ringing; low cutoffs destroy text |
 | 2026-12-18 | Amr | 2 | 15 development pages, Gaussian and salt-and-pepper copies | Mean, median, Gaussian at 3, 5, 7 | See below | Median 3x3 for salt-and-pepper; Gaussian 3x3 keeps edges best under Gaussian noise |
 | 2026-12-18 | Ihab | 1 | 15 development pages, low-contrast and uneven copies; visual check on bad_01, bad_18 and clean_05 | Gamma 0.5, 1.5, 2.5; stretch 1-99%; equalization | See below | Stretching for low contrast; no global method fixes uneven lighting |
+
+## Experiment 3: frequency versus spatial smoothing (2026-12-18, Amr)
+
+**Setup.** The Gaussian-noise (sigma 20) and salt-and-pepper (5%) copies of the 15
+clean development pages; `data/test` was not used. FFT low-pass: ideal, Gaussian and
+Butterworth (order 2) at cutoffs 0.05, 0.1, 0.2 and 0.3 cycles per pixel. Spatial
+Gaussian: sigma = 1 / (2 pi cutoff), kernel = smallest odd size of at least
+6 sigma + 1. Spatial mean: odd box of at least 3 with a similar spread,
+sqrt(12 sigma^2 + 1). All mirror the borders ("reflect"). Metrics are against the
+clean page, mean ± standard deviation over pages; time is the median of 5 runs, on
+one computer. Overshoot and ripple width are measured once per filter on a synthetic
+50-to-200 step edge, without rounding or clipping (ripple: within 200 pixels, more
+than 1% of the step). Reproduce with `python -m experiments.exp3_smoothing`.
+
+**Figures and data** (in `outputs/exp3/`): `quality_vs_cutoff.png`, `runtime.png`,
+`spectrum.png`, `ringing_step.png`, `ringing_text.png`, `per_image.csv`,
+`summary.csv`, `ringing.csv`.
+
+| Noise | Filter | Cutoff | Kernel | PSNR (dB) | SSIM | Edge | Time (ms) | Overshoot (%) | Ripple (px) |
+|---|---|---|---|---|---|---|---|---|---|
+| gaussian | no filter | - | - | 24.61 ± 0.19 | 0.498 ± 0.06 | 0.966 ± 0.025 | - | - | - |
+| gaussian | ideal | 0.05 | - | 17.65 ± 2.14 | 0.658 ± 0.098 | 0.241 ± 0.043 | 169.1 ± 40.0 | 8.88 | 194 |
+| gaussian | gaussian | 0.05 | - | 18.35 ± 2.03 | 0.732 ± 0.077 | 0.479 ± 0.036 | 175.5 ± 37.1 | 0.0 | 0 |
+| gaussian | butterworth | 0.05 | - | 18.07 ± 2.07 | 0.712 ± 0.083 | 0.41 ± 0.031 | 184.3 ± 35.9 | 3.36 | 10 |
+| gaussian | spatial gaussian | 0.05 | 21 | 18.35 ± 2.03 | 0.732 ± 0.077 | 0.479 ± 0.036 | 1012.0 ± 120.0 | 0.0 | 0 |
+| gaussian | spatial mean | 0.05 | 11 | 17.88 ± 2.06 | 0.689 ± 0.088 | 0.314 ± 0.063 | 284.7 ± 35.3 | 0.0 | 0 |
+| gaussian | ideal | 0.1 | - | 19.0 ± 1.98 | 0.691 ± 0.073 | 0.509 ± 0.047 | 166.4 ± 33.6 | 8.62 | 48 |
+| gaussian | gaussian | 0.1 | - | 19.96 ± 1.9 | 0.804 ± 0.047 | 0.717 ± 0.025 | 173.6 ± 32.6 | 0.0 | 0 |
+| gaussian | butterworth | 0.1 | - | 19.54 ± 1.93 | 0.783 ± 0.056 | 0.643 ± 0.027 | 188.7 ± 38.4 | 3.37 | 5 |
+| gaussian | spatial gaussian | 0.1 | 11 | 19.96 ± 1.9 | 0.804 ± 0.047 | 0.717 ± 0.025 | 281.4 ± 40.1 | 0.0 | 0 |
+| gaussian | spatial mean | 0.1 | 5 | 19.3 ± 1.96 | 0.763 ± 0.055 | 0.549 ± 0.071 | 61.9 ± 6.2 | 0.0 | 0 |
+| gaussian | ideal | 0.2 | - | 20.98 ± 1.8 | 0.705 ± 0.028 | 0.763 ± 0.032 | 166.4 ± 32.0 | 9.63 | 22 |
+| gaussian | gaussian | 0.2 | - | 23.01 ± 1.47 | 0.805 ± 0.012 | 0.922 ± 0.015 | 175.7 ± 31.8 | 0.09 | 0 |
+| gaussian | butterworth | 0.2 | - | 22.11 ± 1.65 | 0.815 ± 0.017 | 0.862 ± 0.017 | 189.7 ± 35.8 | 3.5 | 2 |
+| gaussian | spatial gaussian | 0.2 | 7 | 23.05 ± 1.47 | 0.805 ± 0.012 | 0.923 ± 0.014 | 118.5 ± 11.9 | 0.0 | 0 |
+| gaussian | spatial mean | 0.2 | 3 | 21.49 ± 1.6 | 0.787 ± 0.02 | 0.848 ± 0.03 | 26.9 ± 3.2 | 0.0 | 0 |
+| gaussian | ideal | 0.3 | - | 23.23 ± 1.33 | 0.683 ± 0.018 | 0.919 ± 0.023 | 162.7 ± 34.8 | 10.27 | 18 |
+| gaussian | gaussian | 0.3 | - | 25.09 ± 0.9 | 0.722 ± 0.029 | 0.963 ± 0.018 | 173.7 ± 34.8 | 1.13 | 1 |
+| gaussian | butterworth | 0.3 | - | 24.45 ± 1.12 | 0.754 ± 0.022 | 0.947 ± 0.016 | 185.6 ± 36.0 | 4.15 | 2 |
+| gaussian | spatial gaussian | 0.3 | 5 | 25.49 ± 0.7 | 0.683 ± 0.036 | 0.967 ± 0.018 | 63.2 ± 6.3 | 0.0 | 0 |
+| gaussian | spatial mean | 0.3 | 3 | 21.49 ± 1.6 | 0.787 ± 0.02 | 0.848 ± 0.03 | 27.3 ± 2.6 | 0.0 | 0 |
+| saltpepper | no filter | - | - | 16.26 ± 0.09 | 0.395 ± 0.053 | 0.661 ± 0.109 | - | - | - |
+| saltpepper | ideal | 0.05 | - | 17.66 ± 2.14 | 0.652 ± 0.095 | 0.239 ± 0.042 | 166.0 ± 35.7 | 8.88 | 194 |
+| saltpepper | gaussian | 0.05 | - | 18.36 ± 2.03 | 0.712 ± 0.074 | 0.454 ± 0.041 | 176.9 ± 36.4 | 0.0 | 0 |
+| saltpepper | butterworth | 0.05 | - | 18.09 ± 2.07 | 0.702 ± 0.082 | 0.389 ± 0.034 | 188.1 ± 38.5 | 3.36 | 10 |
+| saltpepper | spatial gaussian | 0.05 | 21 | 18.37 ± 2.03 | 0.712 ± 0.074 | 0.454 ± 0.041 | 999.8 ± 118.4 | 0.0 | 0 |
+| saltpepper | spatial mean | 0.05 | 11 | 17.89 ± 2.05 | 0.657 ± 0.082 | 0.282 ± 0.066 | 269.5 ± 19.3 | 0.0 | 0 |
+| saltpepper | ideal | 0.1 | - | 18.85 ± 1.86 | 0.63 ± 0.053 | 0.49 ± 0.055 | 164.8 ± 35.3 | 8.62 | 48 |
+| saltpepper | gaussian | 0.1 | - | 19.75 ± 1.77 | 0.665 ± 0.028 | 0.648 ± 0.055 | 173.0 ± 34.0 | 0.0 | 0 |
+| saltpepper | butterworth | 0.1 | - | 19.4 ± 1.85 | 0.689 ± 0.041 | 0.598 ± 0.044 | 187.3 ± 37.7 | 3.37 | 5 |
+| saltpepper | spatial gaussian | 0.1 | 11 | 19.75 ± 1.77 | 0.665 ± 0.028 | 0.648 ± 0.055 | 277.1 ± 20.7 | 0.0 | 0 |
+| saltpepper | spatial mean | 0.1 | 5 | 19.06 ± 1.8 | 0.584 ± 0.031 | 0.48 ± 0.087 | 63.2 ± 6.0 | 0.0 | 0 |
+| saltpepper | ideal | 0.2 | - | 19.91 ± 1.28 | 0.505 ± 0.018 | 0.677 ± 0.072 | 166.2 ± 37.7 | 9.63 | 22 |
+| saltpepper | gaussian | 0.2 | - | 21.22 ± 0.91 | 0.546 ± 0.029 | 0.733 ± 0.096 | 183.3 ± 46.4 | 0.09 | 0 |
+| saltpepper | butterworth | 0.2 | - | 20.9 ± 1.17 | 0.563 ± 0.021 | 0.724 ± 0.082 | 192.9 ± 51.1 | 3.5 | 2 |
+| saltpepper | spatial gaussian | 0.2 | 7 | 21.24 ± 0.9 | 0.546 ± 0.029 | 0.734 ± 0.096 | 117.4 ± 12.5 | 0.0 | 0 |
+| saltpepper | spatial mean | 0.2 | 3 | 20.31 ± 1.14 | 0.522 ± 0.023 | 0.692 ± 0.093 | 27.1 ± 3.5 | 0.0 | 0 |
+| saltpepper | ideal | 0.3 | - | 20.08 ± 0.55 | 0.452 ± 0.043 | 0.744 ± 0.103 | 165.3 ± 39.1 | 10.27 | 18 |
+| saltpepper | gaussian | 0.3 | - | 20.65 ± 0.28 | 0.495 ± 0.045 | 0.72 ± 0.107 | 174.1 ± 38.0 | 1.13 | 1 |
+| saltpepper | butterworth | 0.3 | - | 20.96 ± 0.45 | 0.508 ± 0.042 | 0.733 ± 0.104 | 183.7 ± 36.3 | 4.15 | 2 |
+| saltpepper | spatial gaussian | 0.3 | 5 | 20.07 ± 0.17 | 0.478 ± 0.047 | 0.708 ± 0.107 | 64.7 ± 7.1 | 0.0 | 0 |
+| saltpepper | spatial mean | 0.3 | 3 | 20.31 ± 1.14 | 0.522 ± 0.023 | 0.692 ± 0.093 | 28.0 ± 5.7 | 0.0 | 0 |
+
+**Findings**
+
+1. **Artifacts.** The ideal filter overshoots the step by 8.6-10.3% and rings for
+   many pixels; around the text it leaves ghost outlines. Butterworth overshoots
+   3.4-4.2%, and the spatial filters not at all. The mean filter has no overshoot but
+   leaves blocky bands, and its spectrum shows the grid of zeros of a box filter.
+2. **Lost detail.** At 0.05 the text is unreadable with every filter. For the Gaussian
+   filters the edge score rises with the cutoff on Gaussian noise (0.479 to 0.967),
+   but on salt-and-pepper it peaks at 0.2 (0.73), where less noise passes than at
+   0.3. At 0.1, ideal (0.509) keeps less than Gaussian (0.717) on Gaussian noise.
+3. **Little gain from smoothing this noise.** On Gaussian noise only cutoff 0.3 beats
+   the unfiltered PSNR (spatial Gaussian 25.49 dB, FFT Gaussian 25.09, unfiltered
+   24.61). On salt-and-pepper the best mean here is 21.24 dB (spatial Gaussian, 0.2),
+   below the median 3x3 of experiment 2 (23.07 dB).
+4. **Metrics can mislead.** On salt-and-pepper, mean SSIM is highest at 0.05, where
+   the text cannot be read, probably because smooth paper dominates the page. Judge
+   these pages by the edge score and the crops too.
+5. **Run time.** FFT time does not depend on the cutoff (about 165-190 ms). Our
+   spatial Gaussian grows with kernel area, from 63 ms (5x5) to about 1000 ms
+   (21x21): faster than FFT up to 7x7, slower from 11x11.
+
+**Limitations**
+
+- The two Gaussians agree closely at cutoffs 0.05 and 0.1 (largest difference below
+  0.2 grey levels on white noise) but not at 0.2 (about 3) or 0.3 (about 26). There
+  sigma is under 1 pixel: the FFT filter is still cut off at 0.5 cycles per pixel
+  while the sampled kernel behaves differently. A longer kernel does not help.
+- The same cutoff number is not the same strength for every shape: at the cutoff the
+  response is 1 (ideal), 0.61 (Gaussian) and 0.5 (Butterworth).
+- The mean filter is only roughly matched, and is 3x3 at both 0.2 and 0.3.
+- Spatial times are for a non-separable NumPy loop; a separable or OpenCV filter
+  would be much faster. FFT times include 64 pixels of mirrored padding.
+- The FFT repeats the padded image, so long ripples of the ideal filter can wrap
+  around. Its ripple width at 0.05 (194) is close to the 200-pixel measuring window.
+- Rounding to 0-255 clips overshoot on white paper, which hides some ringing and
+  affects the ideal filter's scores.
+- Synthetic noise at one strength, on 15 pages from one source.
 
 ## Experiment 2: mean, median and Gaussian filtering (2026-12-18, Amr)
 
