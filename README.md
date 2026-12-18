@@ -48,5 +48,7 @@ contribution statement.
 
 This project is developed with help from Claude (Anthropic). Claude wrote the
 initial project skeleton: the folder layout, image loading and saving, the
-pipeline runner, the command line and their tests. AI help is recorded in this
+pipeline runner, the command line and their tests. At Amr's request, Claude also
+wrote the quality metrics (`dip/metrics.py`: PSNR and SSIM in NumPy) and their
+tests (`tests/test_metrics.py`). AI help is recorded in this
 section, not in individual commit messages. Update it as the work goes on.
