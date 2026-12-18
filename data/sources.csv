@@ -1,1 +1,41 @@
 filename,split,type,source_url,license,notes
+clean_01.png,development,clean,https://www.masaaq.net/,unknown,
+clean_02.png,development,clean,https://www.masaaq.net/,unknown,
+clean_05.png,development,clean,https://www.masaaq.net/,unknown,
+clean_06.png,development,clean,https://www.masaaq.net/,unknown,
+clean_07.png,development,clean,https://www.masaaq.net/,unknown,
+clean_08.png,development,clean,https://www.masaaq.net/,unknown,
+clean_09.png,development,clean,https://www.masaaq.net/,unknown,
+clean_10.png,development,clean,https://www.masaaq.net/,unknown,
+clean_11.png,development,clean,https://www.masaaq.net/,unknown,
+clean_12.png,development,clean,https://www.masaaq.net/,unknown,
+clean_13.png,development,clean,https://www.masaaq.net/,unknown,
+clean_14.png,development,clean,https://www.masaaq.net/,unknown,
+clean_20.png,development,clean,https://www.masaaq.net/,unknown,
+clean_21.png,development,clean,https://www.masaaq.net/,unknown,
+clean_22.png,development,clean,https://www.masaaq.net/,unknown,
+bad_01.png,development,real,https://www.masaaq.net/,unknown,
+bad_02.png,development,real,https://www.masaaq.net/,unknown,
+bad_03.png,development,real,https://www.masaaq.net/,unknown,
+bad_04.png,development,real,https://www.masaaq.net/,unknown,
+bad_05.png,development,real,https://www.masaaq.net/,unknown,
+bad_06.png,development,real,https://www.masaaq.net/,unknown,
+bad_11.png,development,real,https://www.masaaq.net/,unknown,originally clean_03.png; grey and unevenly lit
+bad_12.png,development,real,https://www.masaaq.net/,unknown,originally clean_04.png; grey and unevenly lit
+bad_13.png,development,real,https://www.masaaq.net/,unknown,originally clean_15.png; grey and unevenly lit
+bad_14.png,development,real,https://www.masaaq.net/,unknown,originally clean_16.png; grey and unevenly lit
+bad_15.png,development,real,https://www.masaaq.net/,unknown,originally clean_17.png; grey and unevenly lit
+bad_16.png,development,real,https://www.masaaq.net/,unknown,originally clean_18.png; grey and unevenly lit
+bad_17.png,development,real,https://www.masaaq.net/,unknown,originally clean_19.png; grey and unevenly lit
+bad_18.png,development,real,https://www.masaaq.net/,unknown,originally clean_23.png; grey and unevenly lit
+bad_19.png,development,real,https://www.masaaq.net/,unknown,originally clean_24.png; grey and unevenly lit
+clean_25.png,test,clean,https://www.masaaq.net/,unknown,
+clean_26.png,test,clean,https://www.masaaq.net/,unknown,
+clean_27.png,test,clean,https://www.masaaq.net/,unknown,
+clean_28.png,test,clean,https://www.masaaq.net/,unknown,
+clean_29.png,test,clean,https://www.masaaq.net/,unknown,
+clean_30.png,test,clean,https://www.masaaq.net/,unknown,
+bad_07.png,test,real,https://www.masaaq.net/,unknown,
+bad_08.png,test,real,https://www.masaaq.net/,unknown,
+bad_09.png,test,real,https://www.masaaq.net/,unknown,
+bad_10.png,test,real,https://www.masaaq.net/,unknown,
