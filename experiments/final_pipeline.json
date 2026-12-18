@@ -1,0 +1,46 @@
+{
+  "name": "final pipeline",
+  "frozen_on": "2026-12-18",
+  "selected_from": "experiment 4, part 2 (development pages only)",
+  "code_commit": "c3edfa5",
+  "environment": {"numpy": "2.5.5", "opencv-python": "5.1.0.95"},
+  "input": {
+    "loader": "dip.io_utils.read_gray",
+    "format": "2-D uint8 grayscale (cv2.IMREAD_GRAYSCALE)"
+  },
+  "steps": [
+    {
+      "name": "stretch",
+      "function": "dip.intensity.contrast_stretch",
+      "params": {"low_percent": 1, "high_percent": 99},
+      "fixed_in_code": {
+        "percentile_interpolation": "linear (numpy default)",
+        "flat_image": "returned unchanged",
+        "output": "rounded and clipped to 0-255, uint8"
+      }
+    },
+    {
+      "name": "median",
+      "function": "dip.filters.median_filter",
+      "params": {"size": 3},
+      "fixed_in_code": {
+        "implementation": "cv2.medianBlur",
+        "border": "replicate"
+      }
+    },
+    {
+      "name": "flatten",
+      "function": "dip.illumination.correct_illumination",
+      "params": {"window": 25, "cutoff": 0.01},
+      "fixed_in_code": {
+        "closing": "cv2.MORPH_CLOSE, window x window square of ones, 1 iteration, OpenCV default border",
+        "background_filter": "dip.frequency.frequency_filter, Gaussian low-pass",
+        "background_padding": "reflect, 64 pixels (less if the image is smaller)",
+        "butterworth_order": "2, not used by the Gaussian shape",
+        "background_floor": 1,
+        "white_level": 255,
+        "output": "rounded and clipped to 0-255, uint8"
+      }
+    }
+  ]
+}

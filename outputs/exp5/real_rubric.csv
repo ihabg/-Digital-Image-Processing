@@ -1,0 +1,5 @@
+image,readability_before,readability_after,even_paper_before,even_paper_after,thin_strokes_after,notes
+bad_07.png,1,1,1,3,2,"Strong illumination improvement, but small text remains difficult to read and some fine details are weakened."
+bad_08.png,2,2,1,2,2,"Improved contrast and background brightness, but residual creases and blurred text remain."
+bad_09.png,1,1,1,2,1,"Improved background brightness, but handwritten strokes merge and fine details are lost."
+bad_10.png,2,3,2,3,2,"Improved text readability and graph visibility, with minor loss of fine lines."

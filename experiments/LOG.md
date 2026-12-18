@@ -4,11 +4,107 @@ Add one entry per run, newest first. Only record results that were really measur
 
 | Date | Who | Experiment (1-5) | Images | Parameters | Result | Conclusion |
 |------|-----|------------------|--------|------------|--------|------------|
+| 2026-12-18 | Amr | 5 | 30 degraded test images, 4 real test pages | Frozen pipeline | See below | Large gains on lighting, contrast and salt-and-pepper; loses PSNR on Gaussian noise and blur; real pages get evener paper but little readability gain |
+| 2026-12-18 | Amr | 5, freeze | None evaluated | Stretch 1-99%, median 3x3, flatten window 25, cutoff 0.01 | Pipeline frozen before test evaluation | No setting changes after this entry |
 | 2026-12-18 | Ihab | 4, part 2 | 15 development pages with two problems, then clean pages and pages with one problem; visual check on bad_01, bad_04, bad_14 and bad_18 | All 6 orders of denoise, flatten and stretch; median 3, Gaussian 3 and 5 | See below | Proposed pipeline: stretch, median 3x3, flatten. Denoise before flattening |
 | 2026-12-18 | Amr | 3 | 15 development pages, Gaussian and salt-and-pepper copies | Ideal, Gaussian, Butterworth and spatial Gaussian, mean at cutoffs 0.05-0.3 | See below | Gaussian shape avoids ringing; low cutoffs destroy text |
 | 2026-12-18 | Ihab | 4, part 1 | 15 development pages, uneven copies; visual check on bad_01, bad_04, bad_11 and bad_18 | Divide by background: window 1-41, cutoff 0.005-0.02 | See below | Window 25, cutoff 0.01 removes shadows that gamma and stretching leave |
 | 2026-12-18 | Amr | 2 | 15 development pages, Gaussian and salt-and-pepper copies | Mean, median, Gaussian at 3, 5, 7 | See below | Median 3x3 for salt-and-pepper; Gaussian 3x3 keeps edges best under Gaussian noise |
 | 2026-12-18 | Ihab | 1 | 15 development pages, low-contrast and uneven copies; visual check on bad_01, bad_18 and clean_05 | Gamma 0.5, 1.5, 2.5; stretch 1-99%; equalization | See below | Stretching for low contrast; no global method fixes uneven lighting |
+
+## Experiment 5: final evaluation on the held-out pages (2026-12-18, Amr)
+
+**Setup.** The pipeline frozen in commit `bec8cc5`, loaded from
+`experiments/final_pipeline.json`, with no changes. Degraded set: the 30 images in
+`data/test/degraded` (6 pages x 5 damage types, made with the default settings of
+`make_degraded.py`), each scored against its clean page before and after. Time is the
+whole pipeline without file reading or writing, median of 5 runs, on one computer.
+Reproduce with `python -m experiments.exp5_final`; results go to `outputs/exp5/`.
+For privacy, the image outputs (real-page panels, intermediate images and failure
+crops) are generated locally and not committed, because they show exam content. Only
+the result tables and the score sheet are committed.
+
+Mean ± standard deviation:
+
+| Damage | Images | PSNR before | PSNR after | PSNR change | SSIM before | SSIM after | SSIM change | Worse (PSNR / SSIM) | Time (ms) |
+|---|---|---|---|---|---|---|---|---|---|
+| gaussian | 6 | 24.53 ± 0.18 | 22.34 ± 1.5 | -2.18 ± 1.37 | 0.529 ± 0.053 | 0.75 ± 0.04 | 0.22 ± 0.052 | 5 / 0 | 270.57 ± 71.04 |
+| saltpepper | 6 | 16.26 ± 0.06 | 22.23 ± 1.68 | 5.97 ± 1.73 | 0.423 ± 0.048 | 0.919 ± 0.026 | 0.496 ± 0.064 | 0 / 0 | 234.73 ± 49.8 |
+| uneven | 6 | 8.82 ± 0.12 | 22.82 ± 1.77 | 13.99 ± 1.87 | 0.862 ± 0.007 | 0.926 ± 0.024 | 0.064 ± 0.019 | 0 / 0 | 243.14 ± 50.03 |
+| blur | 6 | 19.97 ± 1.9 | 18.62 ± 2.59 | -1.35 ± 0.82 | 0.828 ± 0.042 | 0.827 ± 0.041 | -0.001 ± 0.005 | 6 / 3 | 253.8 ± 79.91 |
+| lowcontrast | 6 | 10.04 ± 0.19 | 22.87 ± 1.83 | 12.83 ± 1.98 | 0.769 ± 0.032 | 0.926 ± 0.026 | 0.158 ± 0.029 | 0 / 0 | 241.24 ± 47.37 |
+| all | 30 | 15.93 ± 5.99 | 21.78 ± 2.49 | 5.85 ± 6.99 | 0.682 ± 0.179 | 0.87 ± 0.078 | 0.187 ± 0.177 | 11 / 3 | 248.7 ± 62.36 |
+
+**Main findings**
+
+1. **Large gains on lighting and contrast damage.** Uneven lighting gains 13.99 dB
+   and low contrast 12.83 dB on average, with higher SSIM.
+2. **Salt-and-pepper improves well:** +5.97 dB, SSIM 0.423 to 0.919.
+3. **Gaussian noise: PSNR and SSIM disagree.** PSNR falls on 5 of 6 pages (mean
+   -2.18 dB) while SSIM rises on all 6 (0.529 to 0.750).
+4. **Blur gets worse.** PSNR falls on all 6 pages (mean -1.35 dB); SSIM is unchanged
+   on average. No step in the pipeline sharpens.
+5. **The overall mean (+5.85 dB) hides this.** 11 of 30 images lost PSNR, and the
+   spread of the change (6.99 dB) is larger than its mean.
+
+**Failures: the three largest PSNR drops** (crops in `outputs/exp5/failures/`, placed
+automatically where the squared error grew most)
+
+| Image | Input | After stretch | After median | Output | Clean page through the pipeline |
+|---|---|---|---|---|---|
+| clean_27 Gaussian | 24.55 | 24.22 | 21.21 | 21.21 | 21.74 |
+| clean_28 Gaussian | 24.44 | 23.00 | 21.29 | 21.29 | 21.82 |
+| clean_30 Gaussian | 24.21 | 22.84 | 21.22 | 21.15 | 21.21 |
+
+All three fail for the same reason: small, dense print. The 3x3 median removes parts
+of thin strokes and merges letters, and the edge score falls from 0.97-0.99 to
+0.88-0.91. The clean versions of these pages also drop to 21.2-21.8 dB, so the damage
+comes from the filter, not mainly from leftover noise. Stretching first costs a
+further 0.3-1.4 dB. Development used Gaussian noise of sigma 10 to choose the order;
+this test set uses sigma 20.
+
+**Real pages (no clean reference, so no PSNR or SSIM).** Before and after panels are
+in `outputs/exp5/real/`; scores and notes are in `outputs/exp5/real_rubric.csv`. This
+visual assessment was AI-assisted and manually reviewed by Amr.
+
+| Score | Text readability | Even paper | Thin-stroke preservation (after only) |
+|---|---|---|---|
+| 1 | Several words cannot be read | Strong shadows or grey areas | Many thin lines or letter parts broken or lost |
+| 2 | Readable with effort, or a few words lost | Mild unevenness or patches | Some breaks |
+| 3 | All text reads comfortably | Paper looks uniformly white | Strokes as complete as in the input |
+
+| Page | Readability before → after | Even paper before → after | Thin strokes after |
+|---|---|---|---|
+| bad_07 | 1 → 1 | 1 → 3 | 2 |
+| bad_08 | 2 → 2 | 1 → 2 | 2 |
+| bad_09 | 1 → 1 | 1 → 2 | 1 |
+| bad_10 | 2 → 3 | 2 → 3 | 2 |
+| **Mean** | **1.50 → 1.75** | **1.25 → 2.50** | **1.75** |
+
+On these four pages the clearest gain is the paper: mean evenness rises from 1.25 to
+2.50 and improves on every page. Readability barely changes (1.50 to 1.75), with only
+bad_10 improving. Thin strokes average 1.75: some detail is lost on every page, most on
+the handwriting in bad_09.
+
+**Limitations.** Six clean and four real test pages from one source; synthetic damage
+at one strength per type, one problem per image; the synthetic shadow and contrast
+loss are smooth and easier to reverse than real ones. The visual scores are subjective,
+AI-assisted, reviewed by one person who knew which panel was the output, and cover
+only four pages.
+
+## Pipeline frozen before test evaluation (2026-12-18, Amr)
+
+The agreed final pipeline is the one proposed in experiment 4, part 2, chosen on
+development pages only:
+
+1. Contrast stretch, 1st to 99th percentile.
+2. Median filter, 3x3 (replicated borders).
+3. Flatten: background from a 25x25 closing and a Gaussian low-pass at cutoff 0.01
+   cycles per pixel, then divide.
+
+All parameters, including the ones fixed in the code, are in
+`experiments/final_pipeline.json`. No page in `data/test` had been processed or scored
+when these settings were fixed, and they will not be changed after seeing test results.
 
 ## Experiment 4, part 2: processing order (2026-12-18, Ihab)
 
