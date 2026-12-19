@@ -37,6 +37,25 @@ python -m venv .venv
 .venv\Scripts\python.exe -m unittest
 ```
 
+### Window version
+
+`gui.py` opens a window that runs the same methods: open an image, choose and order the
+steps, move the sliders, and compare before and after with their histograms. With a clean
+version of the same page it also shows PSNR and SSIM. **Show spectrum** switches both
+images to their centred magnitude spectra.
+
+```powershell
+.venv\Scripts\python.exe gui.py
+```
+
+To make it a single Windows program, `dist\ExamPageRestorer.exe`, which runs without
+Python:
+
+```powershell
+.venv\Scripts\python.exe -m pip install pyinstaller==6.22.3
+.venv\Scripts\python.exe -m PyInstaller --onefile --windowed --name ExamPageRestorer gui.py
+```
+
 `make_degraded.py` makes five copies of each clean page: Gaussian noise,
 salt-and-pepper noise, uneven illumination, blur and low contrast. The same seed
 always gives the same result, and `pairs.csv` records the settings used.
@@ -129,6 +148,7 @@ and findings. Also at Amr's request, Claude wrote the frozen pipeline file
 (`experiments/exp5_final.py`, `tests/test_exp5.py`), and drafted its log entries,
 scoring rubric and failure analysis. The visual assessment of the real test pages was
 AI-assisted and manually reviewed by Amr; Claude entered the reviewed scores,
-calculated the averages and summarised them. AI
+calculated the averages and summarised them. At Ihab's request, Claude
+also wrote the window version (`gui.py`, `tests/test_gui.py`). AI
 help is recorded in this section, not in individual commit messages. Update it as the
 work goes on.
